@@ -149,12 +149,20 @@ jobs:
       && (needs.publish.result == 'success' || needs.check.outputs.publish == 'false')
     runs-on: ubuntu-latest
     name: Create tag and GitHub release
-    permissions:
-      contents: write
+    environment: CD
+    permissions: {}
     steps:
+      - name: Create GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ secrets.INDSL_GITHUB_RELEASE_APP_ID }}
+          private-key: ${{ secrets.INDSL_GITHUB_RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+
       - name: Create GitHub release
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
           TAG: ${{ needs.check.outputs.tag }}
           VERSION: ${{ needs.check.outputs.version }}
           NOTES: ${{ needs.check.outputs.notes }}
